@@ -38,8 +38,7 @@ Identity is verified via Ed25519 signatures. A session must be established befor
 ```json
 {  
   "sid": "uuid-v4-session-id",  
-  "expires_at": 1735000000,  
-  "status": "ready"  
+  "expires_at": 1735000000
 }
 ```
 
@@ -70,9 +69,24 @@ Every interaction (Manifest, Chunk, Sync) uses a standardized JSON envelope. All
 
 Used for finite data (up to terabytes). Requires a type: init manifest first.
 
-* **Integrity:** Merkle Tree.  
-* **Resumability:** Supported via Bitfield.  
+* **Integrity:** Simple manifest
+* **Resumability:** Supported via state caching.  
 * **Ordering:** Non-linear (Out-of-order chunks permitted).
+
+Manifest Payload Example:
+
+```json
+{  
+  "total_chunks": number,  
+  "aggregate_hash": "full_hash",  
+  "chunks": [  
+	{ "cid": 0, "hash": "sha256-hash-of-chunk-0" },  
+	{ "cid": 1, "hash": "sha256-hash-of-chunk-1" }  
+  ]
+}
+```
+
+Pushed as part of envelope with `meta.type` = "init" in `data`.
 
 #### **Mode 2: Streaming (Chain-Driven)**
 
@@ -140,8 +154,8 @@ The transfer is complete only when the server receives a type: commit envelope a
 {  
   "meta": { "type": "commit", "sid": "uuid", "sig": "...", "h": "..." },  
   "data": {  
-    "final_hash": "merkle_root_or_last_chain_hash",  
-    "total_chunks": 1024  
+    "final_hash": "full_hash",  
+    "total_chunks": number  
   }  
 }
 ```
